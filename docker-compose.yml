@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-khmergov}
+      POSTGRES_USER: ${POSTGRES_USER:-khmergov}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-khmergov_local_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-khmergov} -d ${POSTGRES_DB:-khmergov}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-khmergov}:${POSTGRES_PASSWORD:-khmergov_local_password}@db:5432/${POSTGRES_DB:-khmergov}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      DATAEF_BASE_URL: ${DATAEF_BASE_URL:-https://data.mef.gov.kh/api/v1}
+      DATAEF_LOCATIONS_DATASET_ID: ${DATAEF_LOCATIONS_DATASET_ID:-pd_66a8603a00604c000123e147}
+      DEFAULT_EXCHANGE_RATE_KHR: ${DEFAULT_EXCHANGE_RATE_KHR:-4050.0}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8005:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8005}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:

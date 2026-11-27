@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --gov-navy: #0a2540;
+  --gov-navy-alt: #0f294a;
+  --camdx-blue: #1b4d89;
+  --camdx-blue-bright: #1d4ed8;
+  --sovereign-gold: #c59b27;
+  --sovereign-amber: #d97706;
+  --status-ready-text: #15803d;
+  --status-ready-bg: #dcfce7;
+  --status-warn-text: #b45309;
+  --status-warn-bg: #fef3c7;
+  --status-danger-text: #b91c1c;
+  --status-danger-bg: #fee2e2;
+  --surface-canvas: #f4f6f9;
+  --surface-card: #ffffff;
+  --surface-border: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-muted: #475569;
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-khmer-sans), var(--font-en-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-lang="kh"] body,
+.khmer-text {
+  font-family: var(--font-khmer-sans), var(--font-en-sans), system-ui, sans-serif;
+  line-height: 1.75;
+}
+
+[data-lang="en"] body {
+  font-family: var(--font-en-sans), var(--font-khmer-sans), system-ui, sans-serif;
+}
+
+.font-heading-en {
+  font-family: var(--font-en-heading), var(--font-en-sans), system-ui, sans-serif;
+}
+
+.font-ceremonial-kh {
+  font-family: var(--font-khmer-serif), var(--font-khmer-sans), serif;
+  line-height: 1.8;
+}
+
+.civic-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 1px 3px rgba(10, 37, 64, 0.06);
+  border-radius: 12px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .civic-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    break-inside: avoid;
+  }
+}
